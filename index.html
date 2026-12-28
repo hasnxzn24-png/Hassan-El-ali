@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>متجر ماشور | Mashor Store</title>
+  <style>
+    :root {
+      --bg: #090611;
+      --panel: #140d24;
+      --panel-2: #1d1236;
+      --purple: #8b5cf6;
+      --purple-bright: #a855f7;
+      --text: #f5f3ff;
+      --muted: #b7a8d9;
+      --danger: #ef4444;
+      --ok: #22c55e;
+      --border: rgba(168, 85, 247, 0.28);
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top, #241047 0%, var(--bg) 60%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px;
+    }
+    .container { max-width: 960px; margin: 0 auto; }
+    .header {
+      display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 16px 20px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--purple), #4c1d95);
+      display: grid; place-items: center; font-weight: 800; font-size: 20px;
+    }
+    .btn {
+      border: none; border-radius: 10px; padding: 10px 14px; color: #fff;
+      background: var(--purple); cursor: pointer; font-weight: 600; font-size: 14px;
+    }
+    .btn:hover { background: var(--purple-bright); }
+    .btn.secondary { background: var(--panel-2); border: 1px solid var(--border); }
+    .btn.teal { background: #0d9488; }
+    .btn.danger { background: #991b1b; }
+    .toast {
+      margin-top: 12px; padding: 12px 16px; border-radius: 12px; display: none; font-weight: 600;
+    }
+    .toast.err { display: block; background: rgba(239,68,68,.18); border: 1px solid var(--danger); color: #fecaca; }
+    .toast.ok { display: block; background: rgba(34,197,94,.18); border: 1px solid var(--ok); color: #bbf7d0; }
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 14px; margin-top: 18px;
+    }
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+    }
+    .price { color: #d8b4fe; font-weight: 800; font-size: 18px; }
+    .admin {
+      margin-top: 22px; background: var(--panel); border: 1px solid var(--border);
+      border-radius: 16px; padding: 18px; display: none;
+    }
+    .admin.open { display: block; }
+    .field { margin-bottom: 12px; }
+    label { display: block; color: var(--muted); font-size: 13px; margin-bottom: 6px; }
+    input, select {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      background: #0d0818; color: var(--text); border: 1px solid var(--border);
+    }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+    .status { margin-top: 10px; font-size: 13px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="brand">
+        <div class="logo">M</div>
+        <div>
+          <h1 style="margin:0;font-size:20px;">متجر ماشور | Mashor Store</h1>
+          <small style="color:var(--muted);">خدمات التواصل والألعاب والاشتراكات</small>
+        </div>
+      </div>
+      <div class="row" style="margin:0;">
+        <button class="btn secondary" onclick="toggleAdmin()">لوحة الأدمن</button>
+        <a class="btn teal" style="text-decoration:none;" href="https://wa.me/963000000000" target="_blank">واتساب</a>
+      </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+    <div id="servicesGrid" class="grid"></div>
+
+    <div id="adminPanel" class="admin">
+      <h2 style="margin-top:0;">إعدادات المزامنة السحابية (JSONBin.io v3)</h2>
+      <div class="field">
+        <label>Bin ID</label>
+        <input id="binId" value="6b32c99b27a63f3294df346c" />
+      </div>
+      <div class="field">
+        <label>API Key</label>
+        <input id="apiKey" type="password" value="$2a$10$N53r4J9o8ZPaYdmEU1cxBOasLUZyEDIT3WzWBYa6v5vZmPkIzDIzq" />
+      </div>
+      <div class="field">
+        <label>Header Type</label>
+        <select id="headerType">
+          <option value="X-Master-Key" selected>X-Master-Key</option>
+          <option value="X-Access-Key">X-Access-Key</option>
+        </select>
+      </div>
+      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+        <input id="autoSync" type="checkbox" checked style="width:auto;" />
+        تفعيل المزامنة التلقائية (Auto-Sync)
+      </label>
+      <div class="row">
+        <button class="btn secondary" onclick="saveConfig()">حفظ الإعدادات</button>
+        <button class="btn teal" onclick="pullFromBin()">جلب (GET)</button>
+        <button class="btn" onclick="pushToBin()">رفع (PUT)</button>
+      </div>
+      <div id="syncStatus" class="status">الحالة: جاهز</div>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_SERVICES = [
+      { id: 1, name: "حسابات تيك توك وإنستغرام وفيسبوك", category: "حسابات", price: "$25" },
+      { id: 2, name: "شحن شدات ببجي (PUBG UC)", category: "ألعاب", price: "$10" },
+      { id: 3, name: "شحن جواهر فري فاير (Free Fire)", category: "ألعاب", price: "$10" },
+      { id: 4, name: "تطبيقات مدفوعة واشتراكات بريميوم", category: "اشتراكات", price: "$8" }
+    ];
+
+    let state = {
+      store: "mashor",
+      services: JSON.parse(JSON.stringify(DEFAULT_SERVICES))
+    };
+
+    function showToast(msg, isError = false) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.className = "toast " + (isError ? "err" : "ok");
+    }
+
+    function toggleAdmin() {
+      document.getElementById("adminPanel").classList.toggle("open");
+    }
+
+    function getConfig() {
+      return {
+        binId: document.getElementById("binId").value.trim(),
+        apiKey: document.getElementById("apiKey").value.trim(),
+        headerType: document.getElementById("headerType").value,
+        autoSync: document.getElementById("autoSync").checked
+      };
+    }
+
+    function saveConfig() {
+      const cfg = getConfig();
+      localStorage.setItem("mashor_jsonbin_cfg", JSON.stringify(cfg));
+      showToast("تم حفظ إعدادات JSONBin محلياً.");
+    }
+
+    function loadConfig() {
+      try {
+        const raw = localStorage.getItem("mashor_jsonbin_cfg");
+        if (!raw) return;
+        const cfg = JSON.parse(raw);
+        if (cfg.binId) document.getElementById("binId").value = cfg.binId;
+        if (cfg.apiKey) document.getElementById("apiKey").value = cfg.apiKey;
+        if (cfg.headerType) document.getElementById("headerType").value = cfg.headerType;
+        if (typeof cfg.autoSync === "boolean") document.getElementById("autoSync").checked = cfg.autoSync;
+      } catch (_) {}
+    }
+
+    function renderServices() {
+      const grid = document.getElementById("servicesGrid");
+      grid.innerHTML = state.services.map(item => `
+        <div class="card">
+          <div>
+            <small style="color:var(--muted);">${item.category || "خدمة"}</small>
+            <h3 style="margin:6px 0;">${item.name}</h3>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <span class="price">${item.price}</span>
+            <a class="btn" style="text-decoration:none;padding:8px 12px;" target="_blank"
+               href="https://wa.me/963000000000?text=${encodeURIComponent("مرحباً متجر ماشور، أريد طلب: " + item.name)}">اطلب</a>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function pullFromBin() {
+      const cfg = getConfig();
+      const statusEl = document.getElementById("syncStatus");
+      try {
+        const res = await fetch(`https://api.jsonbin.io/v3/b/${cfg.binId}/latest`, {
+          headers: { [cfg.headerType]: cfg.apiKey }
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(`HTTP ${res.status}: ${data.message || "GET failed"}`);
+        if (data.record && Array.isArray(data.record.services) && data.record.services.length > 0) {
+          state = data.record;
+          renderServices();
+        }
+        statusEl.textContent = "الحالة: تم الجلب (GET) بنجاح";
+        showToast("تم جلب البيانات من JSONBin بنجاح.");
+      } catch (err) {
+        statusEl.textContent = "الحالة: فشل الجلب — " + err.message;
+        showToast("تعذّر الجلب من JSONBin: " + err.message, true);
+      }
+    }
+
+    async function pushToBin() {
+      const cfg = getConfig();
+      const statusEl = document.getElementById("syncStatus");
+      try {
+        const res = await fetch(`https://api.jsonbin.io/v3/b/${cfg.binId}`, {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            [cfg.headerType]: cfg.apiKey
+          },
+          body: JSON.stringify(state)
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(`HTTP ${res.status}: ${data.message || "PUT failed"}`);
+        statusEl.textContent = "الحالة: تم الرفع (PUT) بنجاح";
+        showToast("تم رفع البيانات إلى JSONBin بنجاح.");
+      } catch (err) {
+        statusEl.textContent = "الحالة: فشل الرفع السحابي — " + err.message;
+        showToast("تعذّر الرفع إلى JSONBin: " + err.message, true);
+      }
+    }
+
+    loadConfig();
+    renderServices();
+    if (getConfig().autoSync) {
+      pullFromBin();
+    }
+  </script>
+</body>
+</html>
