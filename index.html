@@ -1,0 +1,1377 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>متجر مشهور | Mashor Store</title>
+
+  <!-- خط Cairo مع بدائل آمنة لمنع الشاشة البيضاء أو تأخر الخط -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    try {
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            fontFamily: {
+              cairo: ["Cairo", "Tahoma", "Segoe UI", "sans-serif"]
+            }
+          }
+        }
+      };
+    } catch (_) {}
+  </script>
+
+  <!-- Font Awesome للأيقونات -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+  <style>
+    /* خلفية داكنة صريحة على html و body لمنع الشاشة البيضاء/FOUC تحت أي ظرف */
+    :root {
+      --bg-deep: #07040d;
+      --bg-card: rgba(24, 10, 44, 0.78);
+      --text-main: #f5f0ff;
+      --neon-purple: #a855f7;
+      --neon-fuchsia: #d946ef;
+      --glow: rgba(168, 85, 247, 0.35);
+    }
+
+    html, body {
+      background-color: #07040d !important;
+      color: #f5f0ff !important;
+      font-family: "Cairo", "Tahoma", "Segoe UI", sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(147, 51, 234, 0.24), transparent 42%),
+        radial-gradient(circle at 85% 18%, rgba(192, 38, 211, 0.16), transparent 40%),
+        radial-gradient(circle at 50% 95%, rgba(88, 28, 135, 0.28), transparent 55%),
+        linear-gradient(180deg, #07040d 0%, #0d051a 55%, #07040d 100%) !important;
+    }
+
+    .glass {
+      background: rgba(16, 7, 30, 0.82);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(192, 132, 252, 0.22);
+    }
+
+    .nav-cat-btn {
+      background: rgba(28, 12, 52, 0.78);
+      border: 1px solid rgba(192, 132, 252, 0.28);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+    }
+    .nav-cat-btn:hover,
+    .nav-cat-btn.is-active {
+      background: linear-gradient(135deg, rgba(126, 34, 206, 0.92), rgba(192, 38, 211, 0.88));
+      border-color: rgba(240, 171, 252, 0.75);
+      box-shadow: 0 0 22px rgba(168, 85, 247, 0.45);
+      transform: translateY(-1px);
+    }
+
+    .product-card {
+      background: linear-gradient(160deg, rgba(32, 12, 60, 0.86), rgba(13, 6, 24, 0.94));
+      border: 1px solid rgba(192, 132, 252, 0.28);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .product-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(232, 121, 249, 0.65);
+      box-shadow: 0 14px 36px rgba(126, 34, 206, 0.35), 0 0 24px rgba(168, 85, 247, 0.22);
+    }
+
+    .wa-btn {
+      background: linear-gradient(135deg, #7e22ce, #a855f7, #c026d3);
+      border: 1px solid rgba(233, 213, 255, 0.38);
+      box-shadow: 0 0 22px rgba(168, 85, 247, 0.55), 0 0 34px rgba(192, 38, 211, 0.28);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+    }
+    .wa-btn:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.12);
+      box-shadow: 0 0 32px rgba(217, 70, 239, 0.78);
+    }
+
+    .get-btn {
+      background: linear-gradient(135deg, rgba(8, 51, 68, 0.95), rgba(14, 116, 144, 0.78));
+      border: 1px solid rgba(34, 211, 238, 0.58);
+      box-shadow: 0 0 18px rgba(34, 211, 238, 0.32);
+      transition: transform 0.18s ease, filter 0.18s ease, box-shadow 0.18s ease;
+    }
+    .get-btn:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.14);
+      box-shadow: 0 0 26px rgba(34, 211, 238, 0.55);
+    }
+
+    .cta-purple {
+      background: linear-gradient(135deg, #7e22ce, #c026d3);
+      box-shadow: 0 0 26px rgba(168, 85, 247, 0.58);
+      transition: transform 0.18s ease, filter 0.18s ease;
+    }
+    .cta-purple:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.1);
+    }
+
+    /* سمات لونية خفيفة لكل قسم */
+    section[data-cat="games"] { --badge-bg: rgba(168, 85, 247, 0.18); --badge-text: #e9d5ff; --accent: #c084fc; --border: rgba(192, 132, 252, 0.35); }
+    section[data-cat="subs"] { --badge-bg: rgba(217, 70, 239, 0.18); --badge-text: #f5d0fe; --accent: #e879f9; --border: rgba(232, 121, 249, 0.35); }
+    section[data-cat="social"] { --badge-bg: rgba(139, 92, 246, 0.18); --badge-text: #ddd6fe; --accent: #a78bfa; --border: rgba(167, 139, 250, 0.35); }
+    section[data-cat="accounts"] { --badge-bg: rgba(192, 38, 211, 0.18); --badge-text: #fae8ff; --accent: #f0abfc; --border: rgba(240, 171, 252, 0.35); }
+    section[data-cat="ai"] { --badge-bg: rgba(109, 40, 217, 0.24); --badge-text: #ede9fe; --accent: #c4b5fd; --border: rgba(196, 181, 253, 0.35); }
+
+    /* شريط تمرير داكن أنيق */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #07040d; }
+    ::-webkit-scrollbar-thumb { background: rgba(168, 85, 247, 0.45); border-radius: 999px; }
+  </style>
+</head>
+<body class="font-cairo antialiased selection:bg-fuchsia-600 selection:text-white">
+
+  <!-- إشعار عائم غير حاجب (بديل آمن عن alert/confirm) -->
+  <div id="toastBanner" class="fixed top-24 left-1/2 -translate-x-1/2 z-[100] hidden max-w-md w-[calc(100vw-2rem)] glass rounded-2xl px-4 py-3 text-xs sm:text-sm font-bold text-white shadow-2xl border border-purple-400/50 flex items-center justify-between gap-3">
+    <span id="toastMessage" class="leading-relaxed"></span>
+    <button id="toastCloseBtn" type="button" class="text-purple-200 hover:text-white shrink-0" aria-label="إغلاق">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+  </div>
+
+  <!-- الشريط العلوي الثابت -->
+  <header class="sticky top-0 z-40 glass border-x-0 border-t-0">
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 py-3 space-y-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <!-- الشعار واسم المتجر -->
+        <div class="flex items-center gap-2.5 min-w-0">
+          <img
+            id="headerLogo"
+            src=""
+            alt="شعار متجر مشهور"
+            class="w-11 h-11 rounded-2xl object-cover border-2 border-purple-400/75 bg-purple-950/80 hidden shrink-0"
+          />
+          <div id="headerLogoFallback" class="w-11 h-11 rounded-2xl bg-purple-950/90 border-2 border-purple-400/75 flex items-center justify-center text-purple-200 font-black text-lg shrink-0 shadow-[0_0_16px_rgba(168,85,247,0.4)]">
+            M
+          </div>
+          <div class="min-w-0">
+            <h1 id="headerStoreName" class="text-sm sm:text-lg font-black text-white leading-snug truncate">متجر مشهور | Mashor Store</h1>
+            <p class="text-[10px] sm:text-xs text-purple-300/80 truncate">شحن ألعاب • اشتراكات • تسليم فوري</p>
+          </div>
+        </div>
+
+        <!-- أزرار الهيدر والروابط -->
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <span id="headerSyncBadge" class="hidden xl:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-purple-950/85 border border-purple-400/35 text-purple-100">
+            <span id="headerSyncDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+            <span id="headerSyncText">حفظ محلي فقط</span>
+          </span>
+
+          <a id="headerWaLink" href="https://wa.me/963942282943" target="_blank" rel="noopener noreferrer" aria-label="واتساب" class="hidden sm:inline-flex w-9 h-9 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/45 text-emerald-300 items-center justify-center transition">
+            <i class="fa-brands fa-whatsapp text-base"></i>
+          </a>
+          <a id="headerIgLink" href="https://instagram.com/hasxnalali1" target="_blank" rel="noopener noreferrer" aria-label="إنستغرام" class="hidden md:inline-flex w-9 h-9 rounded-xl bg-pink-500/20 hover:bg-pink-500/35 border border-pink-400/45 text-pink-300 items-center justify-center transition">
+            <i class="fa-brands fa-instagram text-base"></i>
+          </a>
+          <a id="headerFbLink" href="https://facebook.com/hasxnalali1" target="_blank" rel="noopener noreferrer" aria-label="فيسبوك" class="hidden md:inline-flex w-9 h-9 rounded-xl bg-purple-500/20 hover:bg-purple-500/35 border border-purple-400/45 text-purple-200 items-center justify-center transition">
+            <i class="fa-brands fa-facebook-f text-sm"></i>
+          </a>
+
+          <button id="headerGetBtn" type="button" class="get-btn h-9 px-3 rounded-xl text-cyan-100 text-xs font-black flex items-center gap-1.5">
+            <i class="fa-solid fa-cloud-arrow-down text-cyan-300"></i>
+            <span>جلب GET</span>
+          </button>
+
+          <button id="showAllBtn" type="button" class="nav-cat-btn is-active hidden sm:flex h-9 px-3 rounded-xl text-xs font-black text-white items-center gap-1.5">
+            <i class="fa-solid fa-border-all"></i>
+            <span>عرض الكل</span>
+          </button>
+
+          <button id="openAdminBtn" type="button" class="h-9 px-3 rounded-xl bg-purple-950/90 hover:bg-purple-800 border border-purple-400/55 text-purple-100 text-xs font-black flex items-center gap-1.5 transition">
+            <i class="fa-solid fa-shield-halved text-purple-300"></i>
+            <span>الأدمن</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- شريط البحث السريع وأزرار الأقسام الخمسة -->
+      <div class="flex flex-col lg:flex-row lg:items-center gap-2">
+        <div class="relative flex-1">
+          <i class="fa-solid fa-magnifying-glass absolute right-3.5 top-1/2 -translate-y-1/2 text-purple-300/70 text-sm"></i>
+          <input
+            id="searchInput"
+            type="search"
+            placeholder="ابحث عن خدمة: ببجي، فري فاير، كاب كات برو، نتفليكس، متابعين..."
+            class="w-full h-10 pr-10 pl-4 rounded-2xl bg-purple-950/65 border border-purple-400/30 text-sm text-white placeholder:text-purple-300/55 focus:outline-none focus:border-fuchsia-400"
+          />
+        </div>
+
+        <nav aria-label="أقسام المتجر" class="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0 no-scrollbar">
+          <button type="button" data-target="sec-social" class="nav-cat-btn shrink-0 px-3 py-2 rounded-xl text-xs font-extrabold text-purple-100 flex items-center gap-1.5">
+            <i class="fa-solid fa-share-nodes"></i>
+            <span>التواصل الاجتماعي</span>
+          </button>
+          <button type="button" data-target="sec-subs" class="nav-cat-btn shrink-0 px-3 py-2 rounded-xl text-xs font-extrabold text-purple-100 flex items-center gap-1.5">
+            <i class="fa-solid fa-crown"></i>
+            <span>الاشتراكات المدفوعة</span>
+          </button>
+          <button type="button" data-target="sec-games" class="nav-cat-btn shrink-0 px-3 py-2 rounded-xl text-xs font-extrabold text-purple-100 flex items-center gap-1.5">
+            <i class="fa-solid fa-gamepad"></i>
+            <span>شحن الألعاب</span>
+          </button>
+          <button type="button" data-target="sec-accounts" class="nav-cat-btn shrink-0 px-3 py-2 rounded-xl text-xs font-extrabold text-purple-100 flex items-center gap-1.5">
+            <i class="fa-solid fa-user-shield"></i>
+            <span>بيع وشراء الحسابات</span>
+          </button>
+          <button type="button" data-target="sec-ai" class="nav-cat-btn shrink-0 px-3 py-2 rounded-xl text-xs font-extrabold text-purple-100 flex items-center gap-1.5">
+            <i class="fa-solid fa-brain"></i>
+            <span>التطبيقات والذكاء الاصطناعي</span>
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- المحتوى الرئيسي مع هامش سفلي آمن حتى لا يغطي البوت أزرار الطلب -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-5 pt-6 pb-28 space-y-10">
+    <!-- بانر ترحيبي مختصر -->
+    <section class="glass rounded-3xl p-5 sm:p-7 flex flex-col md:flex-row md:items-center md:justify-between gap-4 border border-purple-400/30">
+      <div class="space-y-1.5">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-fuchsia-500/20 text-fuchsia-200 border border-fuchsia-400/35">
+          <i class="fa-solid fa-bolt"></i>
+          5 أقسام • 50 خدمة جاهزة • طلب مباشر عبر واتساب
+        </span>
+        <h2 class="text-xl sm:text-3xl font-black text-white">اطلب خدمتك أو اشتراكك فوراً</h2>
+        <p class="text-xs sm:text-sm text-purple-200/80 max-w-2xl">
+          اضغط على أي بطاقة أو زر <strong class="text-fuchsia-300">اطلب الآن</strong> ليتم تحويلك مباشرة إلى واتساب <span dir="ltr" class="font-bold text-emerald-300">963942282943</span> مع رسالة طلب جاهزة.
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+        <button id="heroShowAllMobileBtn" type="button" class="sm:hidden nav-cat-btn px-4 py-2.5 rounded-2xl text-xs font-black text-white flex items-center gap-1.5">
+          <i class="fa-solid fa-border-all"></i>
+          <span>عرض الكل</span>
+        </button>
+        <a id="heroWaBtn" href="https://wa.me/963942282943" target="_blank" rel="noopener noreferrer" class="wa-btn px-5 py-2.5 rounded-2xl text-xs sm:text-sm font-black text-white flex items-center gap-2">
+          <i class="fa-brands fa-whatsapp text-lg"></i>
+          <span>تواصل مباشر</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- حاوية الأقسام الخمسة -->
+    <div id="sectionsContainer" class="space-y-12">
+      <section id="sec-social" data-cat="social" data-label="التواصل الاجتماعي" class="space-y-4 scroll-mt-32">
+        <div class="flex items-center justify-between gap-2 border-b border-purple-400/25 pb-3">
+          <h3 class="text-lg sm:text-2xl font-black text-white flex items-center gap-2.5">
+            <span class="w-9 h-9 rounded-xl bg-violet-500/20 border border-violet-400/40 flex items-center justify-center text-violet-300"><i class="fa-solid fa-share-nodes"></i></span>
+            <span>خدمات التواصل الاجتماعي</span>
+          </h3>
+          <span class="sec-count px-3 py-1 rounded-full text-xs font-bold bg-purple-950/90 border border-purple-400/35 text-purple-200">10 خدمات</span>
+        </div>
+        <div class="sec-grid grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5"></div>
+      </section>
+
+      <section id="sec-subs" data-cat="subs" data-label="الاشتراكات المدفوعة" class="space-y-4 scroll-mt-32">
+        <div class="flex items-center justify-between gap-2 border-b border-purple-400/25 pb-3">
+          <h3 class="text-lg sm:text-2xl font-black text-white flex items-center gap-2.5">
+            <span class="w-9 h-9 rounded-xl bg-fuchsia-500/20 border border-fuchsia-400/40 flex items-center justify-center text-fuchsia-300"><i class="fa-solid fa-crown"></i></span>
+            <span>الاشتراكات المدفوعة</span>
+          </h3>
+          <span class="sec-count px-3 py-1 rounded-full text-xs font-bold bg-purple-950/90 border border-purple-400/35 text-purple-200">10 خدمات</span>
+        </div>
+        <div class="sec-grid grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5"></div>
+      </section>
+
+      <section id="sec-games" data-cat="games" data-label="شحن الألعاب" class="space-y-4 scroll-mt-32">
+        <div class="flex items-center justify-between gap-2 border-b border-purple-400/25 pb-3">
+          <h3 class="text-lg sm:text-2xl font-black text-white flex items-center gap-2.5">
+            <span class="w-9 h-9 rounded-xl bg-purple-500/20 border border-purple-400/40 flex items-center justify-center text-purple-300"><i class="fa-solid fa-gamepad"></i></span>
+            <span>شحن الألعاب والشدات</span>
+          </h3>
+          <span class="sec-count px-3 py-1 rounded-full text-xs font-bold bg-purple-950/90 border border-purple-400/35 text-purple-200">10 خدمات</span>
+        </div>
+        <div class="sec-grid grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5"></div>
+      </section>
+
+      <section id="sec-accounts" data-cat="accounts" data-label="بيع وشراء الحسابات" class="space-y-4 scroll-mt-32">
+        <div class="flex items-center justify-between gap-2 border-b border-purple-400/25 pb-3">
+          <h3 class="text-lg sm:text-2xl font-black text-white flex items-center gap-2.5">
+            <span class="w-9 h-9 rounded-xl bg-pink-500/20 border border-pink-400/40 flex items-center justify-center text-pink-300"><i class="fa-solid fa-user-shield"></i></span>
+            <span>بيع وشراء الحسابات</span>
+          </h3>
+          <span class="sec-count px-3 py-1 rounded-full text-xs font-bold bg-purple-950/90 border border-purple-400/35 text-purple-200">10 خدمات</span>
+        </div>
+        <div class="sec-grid grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5"></div>
+      </section>
+
+      <section id="sec-ai" data-cat="ai" data-label="التطبيقات والذكاء الاصطناعي" class="space-y-4 scroll-mt-32">
+        <div class="flex items-center justify-between gap-2 border-b border-purple-400/25 pb-3">
+          <h3 class="text-lg sm:text-2xl font-black text-white flex items-center gap-2.5">
+            <span class="w-9 h-9 rounded-xl bg-indigo-500/20 border border-indigo-400/40 flex items-center justify-center text-indigo-300"><i class="fa-solid fa-brain"></i></span>
+            <span>التطبيقات والذكاء الاصطناعي</span>
+          </h3>
+          <span class="sec-count px-3 py-1 rounded-full text-xs font-bold bg-purple-950/90 border border-purple-400/35 text-purple-200">10 خدمات</span>
+        </div>
+        <div class="sec-grid grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5"></div>
+      </section>
+    </div>
+
+    <!-- حالة عدم وجود نتائج بحث -->
+    <div id="emptyState" class="hidden glass rounded-3xl p-10 text-center space-y-3">
+      <i class="fa-solid fa-circle-exclamation text-3xl text-fuchsia-400"></i>
+      <p class="text-lg font-black text-white">لا توجد خدمات مطابقة لبحثك</p>
+      <button id="resetSearchBtn" type="button" class="cta-purple px-5 py-2.5 rounded-2xl text-sm font-black text-white">إظهار جميع الخدمات</button>
+    </div>
+  </main>
+
+  <!-- الفوتر -->
+  <footer class="glass border-x-0 border-b-0 mt-10">
+    <div class="max-w-7xl mx-auto px-4 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm text-purple-200/80">
+      <p id="footerCopy">© متجر مشهور | Mashor Store — جميع الحقوق محفوظة</p>
+      <div class="flex items-center gap-2.5">
+        <a id="footerWaLink" href="https://wa.me/963942282943" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 font-bold flex items-center gap-1.5">
+          <i class="fa-brands fa-whatsapp"></i>
+          <span dir="ltr">963942282943</span>
+        </a>
+        <a id="footerIgLink" href="https://instagram.com/hasxnalali1" target="_blank" rel="noopener noreferrer" class="w-9 h-9 rounded-xl bg-pink-500/20 border border-pink-400/40 text-pink-300 flex items-center justify-center" aria-label="إنستغرام">
+          <i class="fa-brands fa-instagram"></i>
+        </a>
+        <a id="footerFbLink" href="https://facebook.com/hasxnalali1" target="_blank" rel="noopener noreferrer" class="w-9 h-9 rounded-xl bg-purple-500/20 border border-purple-400/40 text-purple-200 flex items-center justify-center" aria-label="فيسبوك">
+          <i class="fa-brands fa-facebook-f"></i>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- زر البوت العائم (مُزاح بأمان لتفادي تغطية أزرار البطاقات) -->
+  <button id="chatbotToggleBtn" type="button" aria-label="بوت متجر مشهور" class="fixed bottom-5 left-4 sm:bottom-6 sm:left-6 z-40 w-14 h-14 rounded-2xl cta-purple border border-purple-200/40 text-white text-2xl flex items-center justify-center">
+    <i class="fa-solid fa-robot"></i>
+  </button>
+
+  <!-- نافذة البوت العائم -->
+  <div id="chatbotWindow" class="fixed bottom-24 left-4 sm:left-6 z-50 hidden w-[calc(100vw-2rem)] max-w-sm glass rounded-3xl overflow-hidden flex flex-col max-h-[68vh] border border-purple-400/45">
+    <div class="px-4 py-3 bg-purple-950/90 border-b border-purple-400/25 flex items-center justify-between">
+      <div class="flex items-center gap-2 font-black text-sm text-white">
+        <i class="fa-solid fa-robot text-fuchsia-300"></i>
+        <span>بوت متجر مشهور</span>
+      </div>
+      <button id="chatbotCloseBtn" type="button" class="text-purple-200 hover:text-white" aria-label="إغلاق البوت">
+        <i class="fa-solid fa-xmark text-lg"></i>
+      </button>
+    </div>
+    <div id="chatbotMessages" class="p-4 space-y-2.5 overflow-y-auto flex-1 text-xs sm:text-sm"></div>
+    <form id="chatbotForm" class="p-3 border-t border-purple-400/25 flex items-center gap-2 bg-purple-950/60">
+      <input id="chatbotInput" type="text" placeholder="اسأل عن فري فاير، ببجي، كاب كات برو..." class="flex-1 h-10 px-3.5 rounded-xl bg-black/50 border border-purple-400/30 text-white text-xs sm:text-sm focus:outline-none focus:border-fuchsia-400" />
+      <button type="submit" class="cta-purple h-10 px-4 rounded-xl text-white font-bold text-xs sm:text-sm">إرسال</button>
+    </form>
+  </div>
+
+  <!-- نافذة تسجيل دخول الأدمن -->
+  <div id="adminLoginModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm p-4 flex items-center justify-center">
+    <div class="glass w-full max-w-sm rounded-3xl p-6 space-y-4 border border-purple-400/45">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-black text-white flex items-center gap-2">
+          <i class="fa-solid fa-shield-halved text-fuchsia-400"></i>
+          <span>دخول لوحة الأدمن</span>
+        </h3>
+        <button id="closeAdminLoginBtn" type="button" class="text-purple-200 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
+      </div>
+      <form id="adminLoginForm" class="space-y-3">
+        <input id="adminPassInput" type="password" placeholder="أدخل كلمة المرور (admin)" class="w-full h-11 px-4 rounded-2xl bg-black/55 border border-purple-400/35 text-white text-sm focus:outline-none focus:border-fuchsia-400" />
+        <p id="adminLoginError" class="hidden text-xs text-rose-400 font-bold">كلمة المرور غير صحيحة.</p>
+        <button type="submit" class="w-full cta-purple h-11 rounded-2xl text-white font-black text-sm">دخول</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- لوحة تحكم الأدمن الكاملة -->
+  <div id="adminPanelModal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-md p-2 sm:p-5 overflow-y-auto">
+    <div class="max-w-6xl mx-auto glass rounded-3xl border border-purple-400/45 overflow-hidden my-4">
+      <div class="px-4 sm:px-6 py-4 bg-purple-950/90 border-b border-purple-400/25 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <i class="fa-solid fa-sliders text-fuchsia-400 text-xl"></i>
+          <div>
+            <h3 class="text-base sm:text-xl font-black text-white">لوحة تحكم الأدمن — Mashor Store</h3>
+            <p class="text-[11px] text-purple-300/80">إدارة الشعار، الروابط، الأزرار اللامحدودة، النسخ الاحتياطي، والمزامنة السحابية</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="adminPullBtn" type="button" class="get-btn px-3.5 py-2 rounded-xl text-xs font-black text-cyan-100 flex items-center gap-1.5">
+            <i class="fa-solid fa-download"></i>
+            <span>جلب GET</span>
+          </button>
+          <button id="adminPushBtn" type="button" class="wa-btn px-3.5 py-2 rounded-xl text-xs font-black text-white flex items-center gap-1.5">
+            <i class="fa-solid fa-upload"></i>
+            <span>رفع PUT</span>
+          </button>
+          <button id="openChangePassBtn" type="button" class="px-3.5 py-2 rounded-xl bg-fuchsia-700/45 hover:bg-fuchsia-700/65 border border-fuchsia-400/50 text-fuchsia-100 text-xs font-black flex items-center gap-1.5">
+            <i class="fa-solid fa-key"></i>
+            <span>تغيير كلمة السر</span>
+          </button>
+          <button id="closeAdminPanelBtn" type="button" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold">إغلاق</button>
+        </div>
+      </div>
+
+      <!-- نافذة/صندوق تغيير كلمة سر الأدمن -->
+      <div id="changePassModal" class="fixed inset-0 z-[60] hidden bg-black/80 backdrop-blur-sm p-4 flex items-center justify-center">
+        <form id="changePassForm" class="glass w-full max-w-md rounded-3xl p-5 border border-fuchsia-400/50 space-y-3.5">
+          <div class="flex items-center justify-between gap-2">
+            <h4 class="text-sm sm:text-base font-black text-fuchsia-200 flex items-center gap-2">
+              <i class="fa-solid fa-key"></i>
+              <span>تغيير كلمة سر لوحة الأدمن</span>
+            </h4>
+            <button id="cancelChangePassBtn" type="button" class="text-xs font-bold text-purple-200 hover:text-white">إغلاق</button>
+          </div>
+          <div class="space-y-2.5">
+            <input id="currentAdminPassInput" type="password" required placeholder="كلمة السر الحالية" class="w-full h-10 px-3.5 rounded-xl bg-black/65 border border-purple-400/35 text-white text-xs sm:text-sm" />
+            <input id="newAdminPassInput" type="password" required placeholder="كلمة السر الجديدة (4 أحرف+)" class="w-full h-10 px-3.5 rounded-xl bg-black/65 border border-purple-400/35 text-white text-xs sm:text-sm" />
+            <input id="confirmAdminPassInput" type="password" required placeholder="تأكيد كلمة السر الجديدة" class="w-full h-10 px-3.5 rounded-xl bg-black/65 border border-purple-400/35 text-white text-xs sm:text-sm" />
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5 pt-1">
+            <button type="submit" class="wa-btn flex-1 px-5 h-10 rounded-xl text-white text-xs sm:text-sm font-black">حفظ كلمة السر الجديدة</button>
+            <button id="resetDefaultPassBtn" type="button" class="px-4 h-10 rounded-xl bg-white/10 hover:bg-white/20 text-purple-100 text-xs font-bold">إعادة إلى admin</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- تبويبات الأدمن -->
+      <div class="px-4 sm:px-6 pt-4 flex flex-wrap gap-2 border-b border-purple-400/20 pb-3">
+        <button type="button" data-tab="tab-services" class="admin-tab-btn nav-cat-btn is-active px-4 py-2 rounded-xl text-xs font-black text-white">الخدمات والأزرار</button>
+        <button type="button" data-tab="tab-branding" class="admin-tab-btn nav-cat-btn px-4 py-2 rounded-xl text-xs font-black text-white">اللوجو والتواصل</button>
+        <button type="button" data-tab="tab-cloud" class="admin-tab-btn nav-cat-btn px-4 py-2 rounded-xl text-xs font-black text-white">المزامنة السحابية والنسخ</button>
+      </div>
+
+      <div class="p-4 sm:p-6 space-y-6">
+        <!-- تبويب الخدمات والأزرار -->
+        <div id="tab-services" class="admin-tab space-y-6">
+          <form id="serviceForm" class="bg-black/35 border border-purple-400/25 rounded-2xl p-4 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h4 id="serviceFormTitle" class="text-sm sm:text-base font-black text-white">إضافة خدمة / زر جديد</h4>
+              <div class="flex items-center gap-2">
+                <button type="button" id="bulkAdd5Btn" class="px-3 py-1.5 rounded-xl bg-fuchsia-600/30 hover:bg-fuchsia-600/45 border border-fuchsia-400/45 text-fuchsia-200 text-xs font-bold">
+                  <i class="fa-solid fa-layer-group ml-1"></i>إضافة 5 أزرار سريعة للقسم
+                </button>
+                <button type="button" id="cancelEditBtn" class="hidden px-3 py-1.5 rounded-xl bg-white/10 text-white text-xs font-bold">إلغاء التعديل</button>
+              </div>
+            </div>
+            <input type="hidden" id="editServiceId" />
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <input id="srvName" type="text" required placeholder="اسم الخدمة (مثال: اشتراك كاب كات برو)" class="h-10 px-3.5 rounded-xl bg-black/55 border border-purple-400/30 text-white text-xs sm:text-sm" />
+              <select id="srvCategory" class="h-10 px-3.5 rounded-xl bg-purple-950 border border-purple-400/30 text-white text-xs sm:text-sm">
+                <option value="social">التواصل الاجتماعي</option>
+                <option value="subs">الاشتراكات المدفوعة</option>
+                <option value="games">شحن الألعاب</option>
+                <option value="accounts">بيع وشراء الحسابات</option>
+                <option value="ai">التطبيقات والذكاء الاصطناعي</option>
+              </select>
+              <input id="srvPrice" type="text" required placeholder="السعر (مثال: تسليم فوري)" class="h-10 px-3.5 rounded-xl bg-black/55 border border-purple-400/30 text-white text-xs sm:text-sm" />
+              <input id="srvWaMsg" type="text" placeholder="رسالة واتساب مخصصة (اختياري)" class="h-10 px-3.5 rounded-xl bg-black/55 border border-purple-400/30 text-white text-xs sm:text-sm" />
+            </div>
+            <div class="flex flex-col sm:flex-row gap-3">
+              <input id="srvDesc" type="text" required placeholder="وصف مختصر للخدمة..." class="flex-1 h-10 px-3.5 rounded-xl bg-black/55 border border-purple-400/30 text-white text-xs sm:text-sm" />
+              <button type="submit" id="saveServiceBtn" class="wa-btn px-6 h-10 rounded-xl text-white text-xs sm:text-sm font-black shrink-0">حفظ الزر</button>
+            </div>
+          </form>
+
+          <!-- فلتر القسم في لوحة الأدمن -->
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <label for="adminCatFilter" class="text-xs font-bold text-purple-200">تصفية حسب القسم:</label>
+              <select id="adminCatFilter" class="h-9 px-3 rounded-xl bg-purple-950 border border-purple-400/35 text-white text-xs">
+                <option value="all">كل الأقسام</option>
+                <option value="social">التواصل الاجتماعي</option>
+                <option value="subs">الاشتراكات المدفوعة</option>
+                <option value="games">شحن الألعاب</option>
+                <option value="accounts">بيع وشراء الحسابات</option>
+                <option value="ai">التطبيقات والذكاء الاصطناعي</option>
+              </select>
+            </div>
+            <span id="adminTotalCount" class="text-xs font-bold text-fuchsia-300"></span>
+          </div>
+
+          <div id="adminServicesList" class="space-y-2.5 max-h-[52vh] overflow-y-auto pr-1"></div>
+        </div>
+
+        <!-- تبويب اللوجو والتواصل -->
+        <div id="tab-branding" class="admin-tab hidden space-y-5">
+          <form id="brandingForm" class="bg-black/35 border border-purple-400/25 rounded-2xl p-5 space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="space-y-2">
+                <label class="text-xs font-bold text-purple-200">اسم المتجر</label>
+                <input id="cfgStoreName" type="text" class="w-full h-10 px-3.5 rounded-xl bg-black/55 border border-purple-400/30 text-white text-sm" />
+              </div>
+              <div class="space-y-2">
+                <label class="text-xs font-bold text-purple-200">نص اللوجو البديل</label>
+                <input id="cfgLogoText" type="text" maxlength="4" class="w-full h-10 px-3.5 rounded-xl bg-black/55 border border-purple-400/30 text-white text-sm" />
+              </div>
+              <div class="space-y-2">
+                <label class="text-xs font-bold text-purple-200">رابط صورة اللوجو (URL)</label>
+                <input id="cfgLogoUrl" type="text" placeholder="https://..." class="w-full h-10 px-3.5 rounded-xl bg-black/55 border border-purple-400/30 text-white text-sm" />
+              </div>
+              <div class="space-y-2">
+                <label class="text-xs font-bold text-purple-200">أو رفع صورة شعار من الجهاز</label>
+                <input id="cfgLogoFile" type="file" accept="image/*" class="w-full text-xs text-purple-200 file:ml-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:bg-purple-700 file:text-white file:font-bold" />
+              </div>
+              <div class="space-y-2">
+                <label class="text-xs font-bold text-purple-200">رقم واتساب (دولي بدون +)</label>
+                <input id="cfgWhatsapp" type="text" class="w-full h-10 px-3.5 rounded-xl bg-black/55 border border-purple-400/30 text-white text-sm" />
+              </div>
+              <div class="space-y-2">
+                <label class="text-xs font-bold text-purple-200">حساب إنستغرام (يوزر أو رابط)</label>
+                <input id="cfgInstagram" type="text" class="w-full h-10 px-3.5 rounded-xl bg-black/55 border border-purple-400/30 text-white text-sm" />
+              </div>
+              <div class="space-y-2">
+                <label class="text-xs font-bold text-purple-200">حساب فيسبوك (يوزر أو رابط)</label>
+                <input id="cfgFacebook" type="text" class="w-full h-10 px-3.5 rounded-xl bg-black/55 border border-purple-400/30 text-white text-sm" />
+              </div>
+              <div class="space-y-2">
+                <label class="text-xs font-bold text-purple-200">كلمة مرور الأدمن</label>
+                <input id="cfgAdminPass" type="text" class="w-full h-10 px-3.5 rounded-xl bg-black/55 border border-purple-400/30 text-white text-sm" />
+              </div>
+            </div>
+            <button type="submit" class="wa-btn px-6 h-11 rounded-2xl text-white text-sm font-black">حفظ إعدادات الهوية والتواصل</button>
+          </form>
+        </div>
+
+        <!-- تبويب المزامنة السحابية والنسخ الاحتياطي -->
+        <div id="tab-cloud" class="admin-tab hidden space-y-5">
+          <form id="cloudForm" class="bg-black/35 border border-purple-400/25 rounded-2xl p-5 space-y-4">
+            <h4 class="text-sm sm:text-base font-black text-cyan-300">إعدادات JSONBin.io v3 (الأساسية)</h4>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="space-y-1.5">
+                <label class="text-xs font-bold text-purple-200">Bin ID</label>
+                <input id="cfgBinId" type="text" class="w-full h-10 px-3.5 rounded-xl bg-black/55 border border-purple-400/30 text-white text-sm" />
+              </div>
+              <div class="space-y-1.5">
+                <label class="text-xs font-bold text-purple-200">X-Master-Key</label>
+                <input id="cfgMasterKey" type="password" class="w-full h-10 px-3.5 rounded-xl bg-black/55 border border-purple-400/30 text-white text-sm" />
+              </div>
+            </div>
+
+            <h4 class="text-sm sm:text-base font-black text-purple-300 pt-2">إعدادات Upstash Redis (اختياري)</h4>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <input id="cfgUpstashUrl" type="text" placeholder="REST URL" class="h-10 px-3.5 rounded-xl bg-black/55 border border-purple-400/30 text-white text-sm" />
+              <input id="cfgUpstashKey" type="text" placeholder="Key (mashor_store_data)" class="h-10 px-3.5 rounded-xl bg-black/55 border border-purple-400/30 text-white text-sm" />
+              <input id="cfgUpstashToken" type="password" placeholder="REST Token" class="h-10 px-3.5 rounded-xl bg-black/55 border border-purple-400/30 text-white text-sm" />
+            </div>
+
+            <label class="inline-flex items-center gap-2 text-xs sm:text-sm text-purple-100 font-bold cursor-pointer">
+              <input id="cfgAutoSync" type="checkbox" class="w-4 h-4 accent-fuchsia-500" />
+              <span>مزامنة تلقائية عند الحفظ</span>
+            </label>
+
+            <div class="flex flex-wrap gap-2.5 pt-2">
+              <button type="submit" class="cta-purple px-5 h-10 rounded-xl text-white text-xs sm:text-sm font-black">حفظ إعدادات السحابة</button>
+              <button type="button" id="exportJsonBtn" class="px-4 h-10 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-bold">تصدير JSON</button>
+              <label class="px-4 h-10 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-bold flex items-center cursor-pointer">
+                <span>استيراد JSON</span>
+                <input id="importJsonInput" type="file" accept="application/json" class="hidden" />
+              </label>
+              <button type="button" id="resetDefaultsBtn" class="px-4 h-10 rounded-xl bg-rose-600/25 hover:bg-rose-600/40 border border-rose-400/40 text-rose-200 text-xs sm:text-sm font-bold">استعادة الافتراضي (50 خدمة)</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // ثوابت التخزين والمزامنة
+      const STORAGE_KEY = "mashor_store_v1_state";
+      const DEFAULT_BIN_ID = "6b33578e20bef432c74b327f";
+      const DEFAULT_MASTER_KEY = "$2a$10$QMYFKAT0N9KkGUdbEqZ.UuZ5v//LlEe8rTP4H0pthJYnI4vA/Nmqy";
+
+      const CATEGORY_LABELS = {
+        social: "التواصل الاجتماعي",
+        subs: "الاشتراكات المدفوعة",
+        games: "شحن الألعاب",
+        accounts: "بيع وشراء الحسابات",
+        ai: "التطبيقات والذكاء الاصطناعي"
+      };
+
+      const CATEGORY_ICONS = {
+        social: "fa-share-nodes",
+        subs: "fa-crown",
+        games: "fa-gamepad",
+        accounts: "fa-user-shield",
+        ai: "fa-brain"
+      };
+
+      // البيانات الافتراضية: 5 أقسام × 10 خدمات = 50 خدمة
+      const DEFAULT_DATA = {
+        settings: {
+          storeName: "متجر مشهور | Mashor Store",
+          logoText: "M",
+          logoUrl: "",
+          whatsapp: "963942282943",
+          instagram: "hasxnalali1",
+          facebook: "hasxnalali1",
+          adminPass: "admin"
+        },
+        cloud: {
+          binId: DEFAULT_BIN_ID,
+          masterKey: DEFAULT_MASTER_KEY,
+          upstashUrl: "https://touched-marmoset-264956.upstash.io",
+          upstashKey: "mashor_store_data",
+          upstashToken: "",
+          autoSync: false
+        },
+        products: [
+          // 1. التواصل الاجتماعي (10)
+          { id: "sc1", name: "متابعين إنستغرام حقيقيون/نشطون", category: "social", price: "تسليم فوري", description: "زيادة متابعين حساب إنستغرام بأمان.", waMessage: "مرحبا مشهور أريد خدمة متابعين إنستغرام" },
+          { id: "sc2", name: "لايكات ومشاهدات إنستغرام", category: "social", price: "تسليم فوري", description: "دعم المنشورات والريلز بسرعة عالية.", waMessage: "مرحبا مشهور أريد لايكات ومشاهدات إنستغرام" },
+          { id: "sc3", name: "متابعين تيك توك", category: "social", price: "تسليم فوري", description: "تعزيز انتشار حساب تيك توك.", waMessage: "مرحبا مشهور أريد متابعين تيك توك" },
+          { id: "sc4", name: "مشاهدات ولايكات تيك توك", category: "social", price: "تسليم فوري", description: "رفع مشاهدات الفيديوهات بشكل تدريجي آمن.", waMessage: "مرحبا مشهور أريد مشاهدات ولايكات تيك توك" },
+          { id: "sc5", name: "مشتركين ومشاهدات يوتيوب", category: "social", price: "تسليم فوري", description: "دعم القنوات والمقاطع باحترافية.", waMessage: "مرحبا مشهور أريد مشتركين ومشاهدات يوتيوب" },
+          { id: "sc6", name: "أعضاء قنوات ومجموعات تيليجرام", category: "social", price: "تسليم فوري", description: "زيادة أعضاء قنوات ومجموعات تيليجرام.", waMessage: "مرحبا مشهور أريد أعضاء تيليجرام" },
+          { id: "sc7", name: "متابعين وتفاعل فيسبوك", category: "social", price: "تسليم فوري", description: "دعم الصفحات والمنشورات على فيسبوك.", waMessage: "مرحبا مشهور أريد متابعين وتفاعل فيسبوك" },
+          { id: "sc8", name: "توثيق / شارة حسابات (استشارة)", category: "social", price: "تسليم فوري", description: "متابعة وتجهيز ملف الحساب حسب الشروط.", waMessage: "مرحبا مشهور أريد الاستفسار عن توثيق الحسابات" },
+          { id: "sc9", name: "تعليقات مخصصة عربية", category: "social", price: "تسليم فوري", description: "تعليقات عربية مناسبة لمحتوى منشورك.", waMessage: "مرحبا مشهور أريد تعليقات عربية مخصصة" },
+          { id: "sc10", name: "باقة شاملة لزيادة التفاعل", category: "social", price: "تسليم فوري", description: "مزيج متكامل من المشاهدات والتفاعل.", waMessage: "مرحبا مشهور أريد باقة التفاعل الشاملة" },
+
+          // 2. الاشتراكات المدفوعة (10)
+          { id: "sb1", name: "اشتراك كاب كات برو (CapCut Pro)", category: "subs", price: "تسليم فوري", description: "اشتراك كاب كات برو مدفوع بكامل المزايا والأدوات.", waMessage: "مرحبا مشهور أريد اشتراك كاب كات برو مدفوع" },
+          { id: "sb2", name: "اشتراك نتفليكس (Netflix 4K)", category: "subs", price: "تسليم فوري", description: "مشاهدة بدقة 4K مع ثبات عالٍ ودعم فني.", waMessage: "مرحبا مشهور أريد اشتراك نتفليكس 4K" },
+          { id: "sb3", name: "اشتراك يوتيوب بريميوم", category: "subs", price: "تسليم فوري", description: "بدون إعلانات + تشغيل في الخلفية + يوتيوب ميوزك.", waMessage: "مرحبا مشهور أريد اشتراك يوتيوب بريميوم" },
+          { id: "sb4", name: "اشتراك سبوتيفاي بريميوم", category: "subs", price: "تسليم فوري", description: "استماع غير محدود بجودة عالية بدون إعلانات.", waMessage: "مرحبا مشهور أريد اشتراك سبوتيفاي بريميوم" },
+          { id: "sb5", name: "اشتراك كانفا برو (Canva Pro)", category: "subs", price: "تسليم فوري", description: "تصاميم وقوالب احترافية وتصدير بلا قيود.", waMessage: "مرحبا مشهور أريد اشتراك كانفا برو" },
+          { id: "sb6", name: "اشتراك ديسكورد نيترو", category: "subs", price: "تسليم فوري", description: "مزايا البث والرموز والرفع العالي لديسكورد.", waMessage: "مرحبا مشهور أريد اشتراك ديسكورد نيترو" },
+          { id: "sb7", name: "اشتراك شاهد VIP", category: "subs", price: "تسليم فوري", description: "مسلسلات وأفلام حصرية وبث مباشر.", waMessage: "مرحبا مشهور أريد اشتراك شاهد VIP" },
+          { id: "sb8", name: "اشتراك تيليجرام بريميوم", category: "subs", price: "تسليم فوري", description: "تفعيل مزايا تيليجرام بريميوم الرسمية.", waMessage: "مرحبا مشهور أريد اشتراك تيليجرام بريميوم" },
+          { id: "sb9", name: "اشتراك أدوبي كرييتف كلاود", category: "subs", price: "تسليم فوري", description: "حزمة برامج التصميم والمونتاج من أدوبي.", waMessage: "مرحبا مشهور أريد اشتراك أدوبي كرييتف كلاود" },
+          { id: "sb10", name: "اشتراك VPN مدفوع سريع", category: "subs", price: "تسليم فوري", description: "اتصال آمن وسريع متعدد السيرفرات.", waMessage: "مرحبا مشهور أريد اشتراك VPN مدفوع" },
+
+          // 3. شحن الألعاب والشدات (10)
+          { id: "gm1", name: "شدات ببجي - 60 UC", category: "games", price: "تسليم فوري", description: "شحن مباشر عبر ID حساب PUBG Mobile.", waMessage: "مرحبا مشهور أريد شحن شدات ببجي 60 UC" },
+          { id: "gm2", name: "شدات ببجي - 325 UC", category: "games", price: "تسليم فوري", description: "باقة متوسطة مع هدايا الموسم وشحن فوري.", waMessage: "مرحبا مشهور أريد شحن شدات ببجي 325 UC" },
+          { id: "gm3", name: "شدات ببجي - 660 UC", category: "games", price: "تسليم فوري", description: "شحن رويال باس وباقات إضافية عبر ID اللاعب.", waMessage: "مرحبا مشهور أريد شحن شدات ببجي 660 UC" },
+          { id: "gm4", name: "رويال باس ببجي (Royal Pass)", category: "games", price: "تسليم فوري", description: "تفعيل الرويال باس للموسم الحالي فوراً.", waMessage: "مرحبا مشهور أريد تفعيل رويال باس ببجي" },
+          { id: "gm5", name: "شدات ببجي - 1800 UC", category: "games", price: "تسليم فوري", description: "باقة كبيرة للفعاليات والصناديق المميزة.", waMessage: "مرحبا مشهور أريد شحن شدات ببجي 1800 UC" },
+          { id: "gm6", name: "جواهر فري فاير 110", category: "games", price: "تسليم فوري", description: "شحن جواهر فري فاير عبر معرف اللاعب.", waMessage: "مرحبا مشهور أريد جواهر فري فاير 110" },
+          { id: "gm7", name: "جواهر فري فاير 210", category: "games", price: "تسليم فوري", description: "شحن جواهر فري فاير فوري ومضمون.", waMessage: "مرحبا مشهور أريد جواهر فري فاير 210" },
+          { id: "gm8", name: "جواهر فري فاير 530", category: "games", price: "تسليم فوري", description: "باقة 530 جوهرة للشحن المباشر.", waMessage: "مرحبا مشهور أريد جواهر فري فاير 530" },
+          { id: "gm9", name: "عضوية فري فاير الأسبوعية", category: "games", price: "تسليم فوري", description: "تفعيل العضوية الأسبوعية عبر معرف اللاعب.", waMessage: "مرحبا مشهور أريد عضوية فري فاير الأسبوعية" },
+          { id: "gm10", name: "عضوية فري فاير الشهرية", category: "games", price: "تسليم فوري", description: "تفعيل العضوية الشهرية مع جواهر يومية.", waMessage: "مرحبا مشهور أريد عضوية فري فاير الشهرية" },
+
+          // 4. بيع وشراء الحسابات (10)
+          { id: "ac1", name: "حساب ببجي مميز (وساطة آمنة)", category: "accounts", price: "حسب الطلب", description: "شراء أو بيع حسابات ببجي عبر وسيط موثوق.", waMessage: "مرحبا مشهور أريد شراء/بيع حساب ببجي" },
+          { id: "ac2", name: "حساب فري فاير قديم/نادر", category: "accounts", price: "حسب الطلب", description: "توفير وعرض حسابات فري فاير بضمان.", waMessage: "مرحبا مشهور أريد حساب فري فاير" },
+          { id: "ac3", name: "حساب إنستغرام قديم جاهز", category: "accounts", price: "حسب الطلب", description: "حسابات إنستغرام بأعمار وتاريخ مختلف.", waMessage: "مرحبا مشهور أريد حساب إنستغرام جاهز" },
+          { id: "ac4", name: "حساب تيك توك مفعل/جاهز", category: "accounts", price: "حسب الطلب", description: "حسابات تيك توك بمواصفات متنوعة.", waMessage: "مرحبا مشهور أريد حساب تيك توك" },
+          { id: "ac5", name: "وسيط مضمون لبيع الحسابات", category: "accounts", price: "تسليم فوري", description: "حماية حقوق البائع والمشتري أثناء النقل.", waMessage: "مرحبا مشهور أريد خدمة وسيط مضمون" },
+          { id: "ac6", name: "تقييم حساب رقمي أو لعبة", category: "accounts", price: "تسليم فوري", description: "تقدير السعر العادل لحسابك قبل البيع.", waMessage: "مرحبا مشهور أريد تقييم حسابي" },
+          { id: "ac7", name: "حساب إيميل رسمي نظيف", category: "accounts", price: "تسليم فوري", description: "حسابات بريد إلكتروني جاهزة للربط.", waMessage: "مرحبا مشهور أريد حساب إيميل نظيف" },
+          { id: "ac8", name: "نقل ملكية صفحة/قناة", category: "accounts", price: "حسب الطلب", description: "مساعدة وتأمين خطوات نقل الملكية.", waMessage: "مرحبا مشهور أريد نقل ملكية صفحة/قناة" },
+          { id: "ac9", name: "حساب ألعاب PC / Steam", category: "accounts", price: "حسب الطلب", description: "توفير حسابات ألعاب حسب الطلب.", waMessage: "مرحبا مشهور أريد حساب ألعاب Steam" },
+          { id: "ac10", name: "طلب خاص لحساب محدد", category: "accounts", price: "حسب الطلب", description: "اكتب المواصفات المطلوبة وسنتواصل معك.", waMessage: "مرحبا مشهور لدي طلب خاص لحساب محدد" },
+
+          // 5. التطبيقات والذكاء الاصطناعي (10)
+          { id: "ai1", name: "اشتراك ChatGPT Plus", category: "ai", price: "تسليم فوري", description: "وصول متقدم لنماذج الذكاء الاصطناعي والأدوات.", waMessage: "مرحبا مشهور أريد اشتراك ChatGPT Plus" },
+          { id: "ai2", name: "اشتراك Midjourney", category: "ai", price: "تسليم فوري", description: "توليد صور احترافية عالية الدقة بالذكاء الاصطناعي.", waMessage: "مرحبا مشهور أريد اشتراك Midjourney" },
+          { id: "ai3", name: "اشتراك Claude Pro", category: "ai", price: "تسليم فوري", description: "مساعد ذكي للكتابة والبرمجة وتحليل الملفات.", waMessage: "مرحبا مشهور أريد اشتراك Claude Pro" },
+          { id: "ai4", name: "اشتراك Gemini Advanced", category: "ai", price: "تسليم فوري", description: "مزايا الذكاء الاصطناعي المتقدمة من جوجل.", waMessage: "مرحبا مشهور أريد اشتراك Gemini Advanced" },
+          { id: "ai5", name: "أدوات توليد صوت وتعليق عربي", category: "ai", price: "تسليم فوري", description: "تعليق صوتي واقعي للمونتاج والإعلانات.", waMessage: "مرحبا مشهور أريد أداة تعليق صوتي AI" },
+          { id: "ai6", name: "أدوات مونتاج ذكية للريلز", category: "ai", price: "تسليم فوري", description: "قص تلقائي وترجمة سريعة للفيديوهات.", waMessage: "مرحبا مشهور أريد أداة مونتاج ذكية" },
+          { id: "ai7", name: "اشتراك Perplexity Pro", category: "ai", price: "تسليم فوري", description: "بحث ذكي موثق بالمصادر والنماذج الحديثة.", waMessage: "مرحبا مشهور أريد اشتراك Perplexity Pro" },
+          { id: "ai8", name: "حزم برومبتات احترافية", category: "ai", price: "تسليم فوري", description: "قوالب أوامر جاهزة للتسويق والبرمجة والتصميم.", waMessage: "مرحبا مشهور أريد حزمة برومبتات AI" },
+          { id: "ai9", name: "تفعيل تطبيقات الهاتف المدفوعة", category: "ai", price: "تسليم فوري", description: "تفعيل وتوفير تطبيقات أندرويد وiOS.", waMessage: "مرحبا مشهور أريد تفعيل تطبيق مدفوع" },
+          { id: "ai10", name: "استشارة أتمتة وبوتات ذكية", category: "ai", price: "حسب الطلب", description: "بناء تدفقات عمل وردود ذكية لمشروعك.", waMessage: "مرحبا مشهور أريد استشارة أتمتة وبوتات" }
+        ]
+      };
+
+      function cloneDefault() {
+        return JSON.parse(JSON.stringify(DEFAULT_DATA));
+      }
+
+      function safeReadStorage() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return cloneDefault();
+          const parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== "object") return cloneDefault();
+          const base = cloneDefault();
+          return {
+            settings: { ...base.settings, ...(parsed.settings || {}) },
+            cloud: { ...base.cloud, ...(parsed.cloud || {}) },
+            products: Array.isArray(parsed.products) && parsed.products.length ? parsed.products : base.products
+          };
+        } catch (_) {
+          return cloneDefault();
+        }
+      }
+
+      function safeWriteStorage(data) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        } catch (_) {}
+      }
+
+      let state = safeReadStorage();
+      let isAdminAuthenticated = false;
+      let searchQuery = "";
+      let toastTimer = null;
+
+      function $(id) {
+        try {
+          return document.getElementById(id);
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function showToast(msg, isError) {
+        try {
+          const banner = $("toastBanner");
+          const text = $("toastMessage");
+          if (!banner || !text) return;
+          text.textContent = String(msg || "");
+          banner.classList.toggle("border-rose-500/70", Boolean(isError));
+          banner.classList.toggle("border-purple-400/50", !isError);
+          banner.classList.remove("hidden");
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(() => banner.classList.add("hidden"), 3800);
+        } catch (_) {}
+      }
+
+      function setSyncStatus(mode, label) {
+        try {
+          const dot = $("headerSyncDot");
+          const txt = $("headerSyncText");
+          if (txt) txt.textContent = label;
+          if (dot) {
+            dot.className = "w-2 h-2 rounded-full " + (
+              mode === "ok" ? "bg-emerald-400" : mode === "err" ? "bg-rose-400" : "bg-amber-400"
+            );
+          }
+        } catch (_) {}
+      }
+
+      function cleanDigits(val, fallback) {
+        const d = String(val || "").replace(/\D/g, "");
+        return d || fallback;
+      }
+
+      function socialUrl(platform, val) {
+        const raw = String(val || "").trim();
+        if (!raw) return platform === "ig" ? "https://instagram.com/hasxnalali1" : "https://facebook.com/hasxnalali1";
+        if (/^https?:\/\//i.test(raw)) return raw;
+        const handle = raw.replace(/^@/, "");
+        return platform === "ig" ? `https://instagram.com/${handle}` : `https://facebook.com/${handle}`;
+      }
+
+      function renderBranding() {
+        try {
+          const s = state.settings || DEFAULT_DATA.settings;
+          const wa = cleanDigits(s.whatsapp, "963942282943");
+          const igUrl = socialUrl("ig", s.instagram);
+          const fbUrl = socialUrl("fb", s.facebook);
+
+          if ($("headerStoreName")) $("headerStoreName").textContent = s.storeName || DEFAULT_DATA.settings.storeName;
+          if ($("footerCopy")) $("footerCopy").textContent = `© ${s.storeName || "متجر مشهور | Mashor Store"} — جميع الحقوق محفوظة`;
+          document.title = s.storeName || "متجر مشهور | Mashor Store";
+
+          const logoImg = $("headerLogo");
+          const logoFb = $("headerLogoFallback");
+          if (logoImg && logoFb) {
+            if (s.logoUrl) {
+              logoImg.onerror = function () {
+                logoImg.classList.add("hidden");
+                logoFb.classList.remove("hidden");
+              };
+              logoImg.src = s.logoUrl;
+              logoImg.classList.remove("hidden");
+              logoFb.classList.add("hidden");
+            } else {
+              logoImg.classList.add("hidden");
+              logoFb.classList.remove("hidden");
+            }
+            logoFb.textContent = (s.logoText || "M").slice(0, 4);
+          }
+
+          ["headerWaLink", "heroWaBtn", "footerWaLink"].forEach(id => {
+            const el = $(id);
+            if (el) el.href = `https://wa.me/${wa}`;
+          });
+          const waTxt = $("footerWaLink")?.querySelector("span[dir='ltr']");
+          if (waTxt) waTxt.textContent = wa;
+
+          ["headerIgLink", "footerIgLink"].forEach(id => {
+            const el = $(id);
+            if (el) el.href = igUrl;
+          });
+          ["headerFbLink", "footerFbLink"].forEach(id => {
+            const el = $(id);
+            if (el) el.href = fbUrl;
+          });
+        } catch (_) {}
+      }
+
+      function renderSections() {
+        try {
+          const wa = cleanDigits(state.settings?.whatsapp, "963942282943");
+          const q = searchQuery.trim().toLowerCase();
+          const products = Array.isArray(state.products) ? state.products : DEFAULT_DATA.products;
+          let totalVisible = 0;
+
+          document.querySelectorAll("#sectionsContainer > section").forEach(sec => {
+            const cat = sec.dataset.cat;
+            const label = CATEGORY_LABELS[cat] || sec.dataset.label || cat;
+            const iconClass = CATEGORY_ICONS[cat] || "fa-bolt";
+            const grid = sec.querySelector(".sec-grid");
+            const countEl = sec.querySelector(".sec-count");
+            if (!grid) return;
+
+            const items = products.filter(p => {
+              if (!p || p.category !== cat) return false;
+              if (!q) return true;
+              return String(p.name || "").toLowerCase().includes(q) || String(p.description || "").toLowerCase().includes(q);
+            });
+
+            totalVisible += items.length;
+            if (countEl) countEl.textContent = `${items.length} خدمات`;
+            grid.innerHTML = "";
+
+            items.forEach(p => {
+              const name = String(p.name || "خدمة");
+              const desc = String(p.description || "");
+              const price = String(p.price || "تسليم فوري");
+              const msg = String(p.waMessage || "").trim() || `مرحبا مشهور أريد ${name}`;
+              const waUrl = `https://wa.me/${wa}?text=${encodeURIComponent(msg)}`;
+
+              const card = document.createElement("article");
+              card.className = "product-card rounded-3xl p-5 flex flex-col justify-between gap-5 cursor-pointer";
+              card.innerHTML = `
+                <div class="space-y-3">
+                  <div class="flex items-start justify-between gap-3">
+                    <span style="background: var(--badge-bg); color: var(--badge-text); border: 1px solid var(--border);" class="px-3.5 py-1 rounded-full text-xs font-bold">${label}</span>
+                    <div style="background: var(--badge-bg); color: var(--accent); border: 1px solid var(--border);" class="w-12 h-12 rounded-2xl flex items-center justify-center text-xl shrink-0">
+                      <i class="fa-solid ${iconClass}"></i>
+                    </div>
+                  </div>
+                  <div class="space-y-1.5">
+                    <h4 class="text-lg sm:text-xl font-black text-white">${name}</h4>
+                    <p class="text-xs sm:text-sm text-purple-100/75 leading-relaxed">${desc}</p>
+                  </div>
+                </div>
+                <div class="pt-3 border-t border-purple-400/20 flex items-center justify-between gap-3">
+                  <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="wa-btn px-5 py-3 rounded-2xl text-white font-black text-sm flex items-center justify-center gap-2 shrink-0">
+                    <i class="fa-brands fa-whatsapp text-lg"></i>
+                    <span>اطلب الآن</span>
+                  </a>
+                  <div class="text-left min-w-0">
+                    <span class="block text-[11px] text-purple-300/75 font-bold">السعر</span>
+                    <span class="block text-base sm:text-lg font-black text-fuchsia-300 truncate">${price}</span>
+                  </div>
+                </div>
+              `;
+              card.addEventListener("click", e => {
+                if (e.target && e.target.closest("a")) return;
+                window.open(waUrl, "_blank", "noopener,noreferrer");
+              });
+              grid.appendChild(card);
+            });
+          });
+
+          const emptyEl = $("emptyState");
+          if (emptyEl) emptyEl.classList.toggle("hidden", totalVisible > 0);
+        } catch (_) {}
+      }
+
+      // مزامنة JSONBin.io v3 + Upstash اختياري (معزولة بالكامل بـ try/catch)
+      async function pullFromCloud(showFeedback) {
+        const c = state.cloud || DEFAULT_DATA.cloud;
+        const binId = String(c.binId || "").trim();
+        const masterKey = String(c.masterKey || "").trim();
+
+        if (!binId || !masterKey) {
+          setSyncStatus("local", "حفظ محلي فقط");
+          if (showFeedback) showToast("أدخل Bin ID و X-Master-Key أولاً.", true);
+          return;
+        }
+
+        try {
+          setSyncStatus("local", "جاري الجلب...");
+          const res = await fetch(`https://api.jsonbin.io/v3/b/${encodeURIComponent(binId)}/latest`, {
+            headers: { "X-Master-Key": masterKey }
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const json = await res.json();
+          const record = json && json.record ? json.record : null;
+
+          if (record && Array.isArray(record.products) && record.products.length) {
+            state = {
+              settings: { ...DEFAULT_DATA.settings, ...(record.settings || {}) },
+              cloud: { ...c, ...(record.cloud || {}), binId, masterKey },
+              products: record.products
+            };
+            safeWriteStorage(state);
+            renderBranding();
+            renderSections();
+            renderAdminServices();
+            setSyncStatus("ok", "متصل بـ JSONBin");
+            if (showFeedback) showToast("تم جلب البيانات من JSONBin بنجاح.");
+          } else {
+            setSyncStatus("local", "Bin فارغ — محفوظ محلياً");
+            if (showFeedback) showToast("السحابة لا تحتوي على خدمات بعد، يمكنك رفع PUT.");
+          }
+        } catch (_) {
+          setSyncStatus("err", "فشل الجلب — محلي");
+          if (showFeedback) showToast("تعذر الجلب من السحابة (CORS/شبكة)، البيانات المحلية فعالة.", true);
+        }
+      }
+
+      async function pushToCloud(showFeedback) {
+        const c = state.cloud || DEFAULT_DATA.cloud;
+        const binId = String(c.binId || "").trim();
+        const masterKey = String(c.masterKey || "").trim();
+        const payload = {
+          settings: state.settings,
+          products: state.products,
+          updatedAt: new Date().toISOString()
+        };
+
+        let pushedAny = false;
+
+        if (binId && masterKey) {
+          try {
+            const res = await fetch(`https://api.jsonbin.io/v3/b/${encodeURIComponent(binId)}`, {
+              method: "PUT",
+              headers: {
+                "Content-Type": "application/json",
+                "X-Master-Key": masterKey
+              },
+              body: JSON.stringify(payload)
+            });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            pushedAny = true;
+            setSyncStatus("ok", "تم الرفع لـ JSONBin");
+          } catch (_) {
+            setSyncStatus("err", "فشل الرفع — محلي");
+          }
+        }
+
+        // مزامنة Upstash اختيارية إذا وُجد التوكن
+        if (c.upstashUrl && c.upstashKey && c.upstashToken) {
+          try {
+            const url = `${String(c.upstashUrl).replace(/\/+$/, "")}/set/${encodeURIComponent(c.upstashKey)}`;
+            await fetch(url, {
+              method: "POST",
+              headers: { Authorization: `Bearer ${c.upstashToken}` },
+              body: JSON.stringify(payload)
+            });
+            pushedAny = true;
+          } catch (_) {}
+        }
+
+        if (showFeedback) {
+          showToast(pushedAny ? "تم رفع البيانات إلى السحابة بنجاح." : "تم الحفظ محلياً (تحقق من إعدادات السحابة).", !pushedAny);
+        }
+      }
+
+      function saveState(opts) {
+        safeWriteStorage(state);
+        renderBranding();
+        renderSections();
+        renderAdminServices();
+        if (state.cloud && state.cloud.autoSync) {
+          pushToCloud(false);
+        }
+        if (opts && opts.toast) showToast(opts.toast);
+      }
+
+      // واجهة الأدمن
+      function fillAdminForms() {
+        const s = state.settings || DEFAULT_DATA.settings;
+        const c = state.cloud || DEFAULT_DATA.cloud;
+        if ($("cfgStoreName")) $("cfgStoreName").value = s.storeName || "";
+        if ($("cfgLogoText")) $("cfgLogoText").value = s.logoText || "M";
+        if ($("cfgLogoUrl")) $("cfgLogoUrl").value = s.logoUrl || "";
+        if ($("cfgWhatsapp")) $("cfgWhatsapp").value = s.whatsapp || "";
+        if ($("cfgInstagram")) $("cfgInstagram").value = s.instagram || "";
+        if ($("cfgFacebook")) $("cfgFacebook").value = s.facebook || "";
+        if ($("cfgAdminPass")) $("cfgAdminPass").value = s.adminPass || "admin";
+
+        if ($("cfgBinId")) $("cfgBinId").value = c.binId || DEFAULT_BIN_ID;
+        if ($("cfgMasterKey")) $("cfgMasterKey").value = c.masterKey || DEFAULT_MASTER_KEY;
+        if ($("cfgUpstashUrl")) $("cfgUpstashUrl").value = c.upstashUrl || "";
+        if ($("cfgUpstashKey")) $("cfgUpstashKey").value = c.upstashKey || "mashor_store_data";
+        if ($("cfgUpstashToken")) $("cfgUpstashToken").value = c.upstashToken || "";
+        if ($("cfgAutoSync")) $("cfgAutoSync").checked = Boolean(c.autoSync);
+      }
+
+      function renderAdminServices() {
+        const list = $("adminServicesList");
+        const countEl = $("adminTotalCount");
+        if (!list) return;
+        const filterCat = $("adminCatFilter")?.value || "all";
+        const all = Array.isArray(state.products) ? state.products : [];
+        const items = filterCat === "all" ? all : all.filter(p => p.category === filterCat);
+
+        if (countEl) countEl.textContent = `الإجمالي: ${all.length} زر (المعروض: ${items.length})`;
+        list.innerHTML = "";
+
+        items.forEach(p => {
+          const idx = all.findIndex(item => item.id === p.id);
+          const row = document.createElement("div");
+          row.className = "flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-2xl bg-black/45 border border-purple-400/20";
+          row.innerHTML = `
+            <div class="min-w-0">
+              <p class="text-sm font-black text-white truncate">${p.name}</p>
+              <p class="text-[11px] text-purple-300/80">${CATEGORY_LABELS[p.category] || p.category} • ${p.price}</p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" data-move="up" data-id="${p.id}" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs text-white" ${idx <= 0 ? "disabled" : ""}><i class="fa-solid fa-arrow-up"></i></button>
+              <button type="button" data-move="down" data-id="${p.id}" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs text-white" ${idx >= all.length - 1 ? "disabled" : ""}><i class="fa-solid fa-arrow-down"></i></button>
+              <button type="button" data-edit="${p.id}" class="px-3 py-1.5 rounded-lg bg-purple-600/40 hover:bg-purple-600/60 text-xs font-bold text-white">تعديل</button>
+              <button type="button" data-del="${p.id}" class="px-3 py-1.5 rounded-lg bg-rose-600/30 hover:bg-rose-600/50 text-xs font-bold text-rose-200">حذف</button>
+            </div>
+          `;
+          list.appendChild(row);
+        });
+      }
+
+      // ربط الأحداث بأمان
+      function bindEvents() {
+        $("toastCloseBtn")?.addEventListener("click", () => $("toastBanner")?.classList.add("hidden"));
+
+        $("headerGetBtn")?.addEventListener("click", () => pullFromCloud(true));
+        $("adminPullBtn")?.addEventListener("click", () => pullFromCloud(true));
+        $("adminPushBtn")?.addEventListener("click", () => pushToCloud(true));
+
+        // التحكم بزر ونموذج تغيير كلمة السر داخل لوحة الأدمن
+        $("openChangePassBtn")?.addEventListener("click", () => {
+          const modal = $("changePassModal");
+          if (!modal) return;
+          modal.classList.remove("hidden");
+          if ($("currentAdminPassInput")) $("currentAdminPassInput").value = "";
+          if ($("newAdminPassInput")) $("newAdminPassInput").value = "";
+          if ($("confirmAdminPassInput")) $("confirmAdminPassInput").value = "";
+        });
+
+        $("cancelChangePassBtn")?.addEventListener("click", () => {
+          $("changePassModal")?.classList.add("hidden");
+        });
+
+        $("changePassForm")?.addEventListener("submit", e => {
+          e.preventDefault();
+          const currentPass = $("currentAdminPassInput")?.value || "";
+          const newPass = ($("newAdminPassInput")?.value || "").trim();
+          const confirmPass = ($("confirmAdminPassInput")?.value || "").trim();
+          const expectedPass = state.settings?.adminPass || "admin";
+
+          if (currentPass !== expectedPass) {
+            showToast("كلمة السر الحالية غير صحيحة.", true);
+            return;
+          }
+          if (newPass.length < 4) {
+            showToast("كلمة السر الجديدة يجب أن تكون 4 أحرف على الأقل.", true);
+            return;
+          }
+          if (newPass !== confirmPass) {
+            showToast("تأكيد كلمة السر غير مطابق.", true);
+            return;
+          }
+
+          state.settings = { ...state.settings, adminPass: newPass };
+          if ($("cfgAdminPass")) $("cfgAdminPass").value = newPass;
+          $("changePassModal")?.classList.add("hidden");
+          saveState({ toast: "تم تغيير كلمة سر الأدمن وحفظها بنجاح." });
+        });
+
+        $("resetDefaultPassBtn")?.addEventListener("click", () => {
+          state.settings = { ...state.settings, adminPass: "admin" };
+          if ($("cfgAdminPass")) $("cfgAdminPass").value = "admin";
+          $("changePassModal")?.classList.add("hidden");
+          saveState({ toast: "تمت إعادة كلمة السر إلى الوضع الافتراضي (admin)." });
+        });
+
+        $("searchInput")?.addEventListener("input", e => {
+          searchQuery = String(e.target.value || "");
+          renderSections();
+        });
+
+        $("resetSearchBtn")?.addEventListener("click", () => {
+          searchQuery = "";
+          if ($("searchInput")) $("searchInput").value = "";
+          renderSections();
+        });
+
+        function showAllSections() {
+          document.querySelectorAll("#sectionsContainer > section").forEach(s => s.classList.remove("hidden"));
+          document.querySelectorAll(".nav-cat-btn").forEach(b => b.classList.remove("is-active"));
+          $("showAllBtn")?.classList.add("is-active");
+        }
+
+        $("showAllBtn")?.addEventListener("click", showAllSections);
+        $("heroShowAllMobileBtn")?.addEventListener("click", showAllSections);
+
+        document.querySelectorAll("nav [data-target]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const targetId = btn.dataset.target;
+            document.querySelectorAll("#sectionsContainer > section").forEach(s => s.classList.remove("hidden"));
+            document.querySelectorAll(".nav-cat-btn").forEach(b => b.classList.remove("is-active"));
+            btn.classList.add("is-active");
+            $(targetId)?.scrollIntoView({ behavior: "smooth", block: "start" });
+          });
+        });
+
+        // البوت العائم
+        const msgs = $("chatbotMessages");
+        function appendBotMsg(text, isUser) {
+          if (!msgs) return;
+          const div = document.createElement("div");
+          div.className = isUser
+            ? "mr-auto max-w-[85%] px-3.5 py-2 rounded-2xl bg-fuchsia-600/40 border border-fuchsia-400/40 text-white"
+            : "ml-auto max-w-[85%] px-3.5 py-2 rounded-2xl bg-purple-950/90 border border-purple-400/30 text-purple-100";
+          div.textContent = text;
+          msgs.appendChild(div);
+          msgs.scrollTop = msgs.scrollHeight;
+        }
+        appendBotMsg("أهلاً بك في متجر مشهور! اسألني عن شدات ببجي، جواهر فري فاير، أو اشتراك كاب كات برو.");
+
+        $("chatbotToggleBtn")?.addEventListener("click", () => $("chatbotWindow")?.classList.toggle("hidden"));
+        $("chatbotCloseBtn")?.addEventListener("click", () => $("chatbotWindow")?.classList.add("hidden"));
+        $("chatbotForm")?.addEventListener("submit", e => {
+          e.preventDefault();
+          const inp = $("chatbotInput");
+          const q = (inp?.value || "").trim();
+          if (!q) return;
+          appendBotMsg(q, true);
+          inp.value = "";
+          const wa = cleanDigits(state.settings?.whatsapp, "963942282943");
+          appendBotMsg(`للطلب الفوري لخدمة "${q}" راسلنا على واتساب: https://wa.me/${wa}?text=${encodeURIComponent("مرحبا مشهور أريد " + q)}`);
+        });
+
+        // الأدمن
+        $("openAdminBtn")?.addEventListener("click", () => {
+          if (isAdminAuthenticated) {
+            fillAdminForms();
+            renderAdminServices();
+            $("adminPanelModal")?.classList.remove("hidden");
+          } else {
+            if ($("adminLoginError")) $("adminLoginError").classList.add("hidden");
+            if ($("adminPassInput")) $("adminPassInput").value = "";
+            $("adminLoginModal")?.classList.remove("hidden");
+          }
+        });
+        $("closeAdminLoginBtn")?.addEventListener("click", () => $("adminLoginModal")?.classList.add("hidden"));
+        $("closeAdminPanelBtn")?.addEventListener("click", () => $("adminPanelModal")?.classList.add("hidden"));
+
+        $("adminLoginForm")?.addEventListener("submit", e => {
+          e.preventDefault();
+          const pass = $("adminPassInput")?.value || "";
+          const expected = state.settings?.adminPass || "admin";
+          if (pass === expected) {
+            isAdminAuthenticated = true;
+            $("adminLoginModal")?.classList.add("hidden");
+            fillAdminForms();
+            renderAdminServices();
+            $("adminPanelModal")?.classList.remove("hidden");
+          } else {
+            $("adminLoginError")?.classList.remove("hidden");
+          }
+        });
+
+        document.querySelectorAll(".admin-tab-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            document.querySelectorAll(".admin-tab-btn").forEach(b => b.classList.remove("is-active"));
+            btn.classList.add("is-active");
+            const tabId = btn.dataset.tab;
+            document.querySelectorAll(".admin-tab").forEach(t => t.classList.toggle("hidden", t.id !== tabId));
+          });
+        });
+
+        $("adminCatFilter")?.addEventListener("change", renderAdminServices);
+
+        $("bulkAdd5Btn")?.addEventListener("click", () => {
+          const cat = $("srvCategory")?.value || "social";
+          const catLabel = CATEGORY_LABELS[cat] || cat;
+          for (let i = 1; i <= 5; i++) {
+            const id = `custom_${Date.now()}_${i}`;
+            const name = `باقة ${catLabel} إضافية #${state.products.length + i}`;
+            state.products.push({
+              id,
+              name,
+              category: cat,
+              price: "تسليم فوري",
+              description: `زر إضافي ضمن قسم ${catLabel}.`,
+              waMessage: `مرحبا مشهور أريد ${name}`
+            });
+          }
+          saveState({ toast: "تمت إضافة 5 أزرار سريعة للقسم." });
+        });
+
+        $("serviceForm")?.addEventListener("submit", e => {
+          e.preventDefault();
+          const editId = $("editServiceId")?.value || "";
+          const name = ($("srvName")?.value || "").trim();
+          const category = $("srvCategory")?.value || "social";
+          const price = ($("srvPrice")?.value || "تسليم فوري").trim();
+          const description = ($("srvDesc")?.value || "").trim();
+          const waMessage = ($("srvWaMsg")?.value || "").trim() || `مرحبا مشهور أريد ${name}`;
+          if (!name || !description) return;
+
+          if (editId) {
+            state.products = state.products.map(p => p.id === editId ? { ...p, name, category, price, description, waMessage } : p);
+            if ($("editServiceId")) $("editServiceId").value = "";
+            if ($("serviceFormTitle")) $("serviceFormTitle").textContent = "إضافة خدمة / زر جديد";
+            $("cancelEditBtn")?.classList.add("hidden");
+            saveState({ toast: "تم تحديث الخدمة." });
+          } else {
+            state.products.unshift({ id: `srv_${Date.now()}`, name, category, price, description, waMessage });
+            saveState({ toast: "تمت إضافة الزر الجديد." });
+          }
+          $("serviceForm")?.reset();
+        });
+
+        $("cancelEditBtn")?.addEventListener("click", () => {
+          if ($("editServiceId")) $("editServiceId").value = "";
+          if ($("serviceFormTitle")) $("serviceFormTitle").textContent = "إضافة خدمة / زر جديد";
+          $("cancelEditBtn")?.classList.add("hidden");
+          $("serviceForm")?.reset();
+        });
+
+        $("adminServicesList")?.addEventListener("click", e => {
+          const btn = e.target.closest("button");
+          if (!btn) return;
+          const editId = btn.dataset.edit;
+          const delId = btn.dataset.del;
+          const moveDir = btn.dataset.move;
+          const moveId = btn.dataset.id;
+
+          if (editId) {
+            const p = state.products.find(item => item.id === editId);
+            if (!p) return;
+            if ($("editServiceId")) $("editServiceId").value = p.id;
+            if ($("srvName")) $("srvName").value = p.name;
+            if ($("srvCategory")) $("srvCategory").value = p.category;
+            if ($("srvPrice")) $("srvPrice").value = p.price;
+            if ($("srvDesc")) $("srvDesc").value = p.description;
+            if ($("srvWaMsg")) $("srvWaMsg").value = p.waMessage || "";
+            if ($("serviceFormTitle")) $("serviceFormTitle").textContent = "تعديل الخدمة";
+            $("cancelEditBtn")?.classList.remove("hidden");
+          } else if (delId) {
+            state.products = state.products.filter(item => item.id !== delId);
+            saveState({ toast: "تم حذف الزر." });
+          } else if (moveDir && moveId) {
+            const idx = state.products.findIndex(item => item.id === moveId);
+            if (idx === -1) return;
+            const targetIdx = moveDir === "up" ? idx - 1 : idx + 1;
+            if (targetIdx < 0 || targetIdx >= state.products.length) return;
+            const copy = state.products.slice();
+            const [item] = copy.splice(idx, 1);
+            copy.splice(targetIdx, 0, item);
+            state.products = copy;
+            saveState({ toast: "تم تحديث الترتيب." });
+          }
+        });
+
+        $("cfgLogoFile")?.addEventListener("change", e => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          try {
+            const reader = new FileReader();
+            reader.onload = () => {
+              if ($("cfgLogoUrl")) $("cfgLogoUrl").value = String(reader.result || "");
+            };
+            reader.readAsDataURL(file);
+          } catch (_) {}
+        });
+
+        $("brandingForm")?.addEventListener("submit", e => {
+          e.preventDefault();
+          state.settings = {
+            ...state.settings,
+            storeName: ($("cfgStoreName")?.value || DEFAULT_DATA.settings.storeName).trim(),
+            logoText: ($("cfgLogoText")?.value || "M").trim().slice(0, 4),
+            logoUrl: ($("cfgLogoUrl")?.value || "").trim(),
+            whatsapp: cleanDigits($("cfgWhatsapp")?.value, "963942282943"),
+            instagram: ($("cfgInstagram")?.value || "hasxnalali1").trim(),
+            facebook: ($("cfgFacebook")?.value || "hasxnalali1").trim(),
+            adminPass: ($("cfgAdminPass")?.value || "admin").trim()
+          };
+          saveState({ toast: "تم حفظ الهوية وحسابات التواصل." });
+        });
+
+        $("cloudForm")?.addEventListener("submit", e => {
+          e.preventDefault();
+          state.cloud = {
+            binId: ($("cfgBinId")?.value || DEFAULT_BIN_ID).trim(),
+            masterKey: ($("cfgMasterKey")?.value || "").trim(),
+            upstashUrl: ($("cfgUpstashUrl")?.value || "").trim(),
+            upstashKey: ($("cfgUpstashKey")?.value || "mashor_store_data").trim(),
+            upstashToken: ($("cfgUpstashToken")?.value || "").trim(),
+            autoSync: Boolean($("cfgAutoSync")?.checked)
+          };
+          saveState({ toast: "تم حفظ إعدادات المزامنة السحابية." });
+        });
+
+        $("exportJsonBtn")?.addEventListener("click", () => {
+          try {
+            const blob = new Blob([JSON.stringify({ settings: state.settings, products: state.products }, null, 2)], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "mashor-store-backup.json";
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast("تم تصدير النسخة الاحتياطية JSON.");
+          } catch (_) {
+            showToast("تعذر تصدير الملف.", true);
+          }
+        });
+
+        $("importJsonInput")?.addEventListener("change", e => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const parsed = JSON.parse(String(reader.result || "{}"));
+              if (!Array.isArray(parsed.products) || !parsed.products.length) throw new Error("Invalid");
+              state.settings = { ...state.settings, ...(parsed.settings || {}) };
+              state.products = parsed.products;
+              saveState({ toast: "تم استيراد النسخة الاحتياطية بنجاح." });
+            } catch (_) {
+              showToast("ملف JSON غير صالح.", true);
+            }
+          };
+          reader.readAsText(file);
+        });
+
+        $("resetDefaultsBtn")?.addEventListener("click", () => {
+          const fresh = cloneDefault();
+          state.settings = fresh.settings;
+          state.products = fresh.products;
+          saveState({ toast: "تمت استعادة الـ 50 خدمة الافتراضية." });
+        });
+      }
+
+      // تشغيل فوري للواجهة (لا يتوقف أبداً بسبب الشبكة أو أي خطأ)
+      renderBranding();
+      renderSections();
+      bindEvents();
+      setSyncStatus("local", "محلي + جاهز للمزامنة");
+
+      // محاولة جلب صامتة من السحابة بعد التحميل دون حجب الواجهة
+      if (document.readyState === "complete") {
+        pullFromCloud(false);
+      } else {
+        window.addEventListener("load", () => pullFromCloud(false), { once: true });
+      }
+    })();
+  </script>
+</body>
+</html>
